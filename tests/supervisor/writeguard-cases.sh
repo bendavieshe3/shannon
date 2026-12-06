@@ -4,7 +4,13 @@
 # Works in a fresh temporary git repository; touches nothing in this checkout.
 G=$(cd "$(dirname "${1:-shannon/skills/shannon-supervisor/scripts/pretool-writeguard.sh}")" && pwd)/$(basename "${1:-pretool-writeguard.sh}"); export GIT_AUTHOR_NAME=shannon-tests GIT_AUTHOR_EMAIL=tests@example.invalid GIT_COMMITTER_NAME=shannon-tests GIT_COMMITTER_EMAIL=tests@example.invalid
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-mkdir -p "$T/my proj"; cd "$T/my proj"; git init -q; mkdir -p wt; git worktree add -q -b w "$T/my proj/.claude/wt" 2>/dev/null || { git commit -q --allow-empty -m i; git worktree add -q -b w "$T/my proj/.claude/wt"; }
+mkdir -p "$T/my proj" && cd "$T/my proj" || exit 1
+git init -q || exit 1
+mkdir -p wt
+git worktree add -q -b w "$T/my proj/.claude/wt" 2>/dev/null || {
+    git commit -q --allow-empty -m i &&
+        git worktree add -q -b w "$T/my proj/.claude/wt" || exit 1
+}
 P=$PWD; W=$P/.claude/wt; pass=0; fail=0
 # The project path deliberately contains a space. It is JSON-escaped before it is spliced into a case, and env assignments are passed as separate arguments, so no case depends on the path being plain.
 PJ=$(jq -nr --arg s "$P" '$s|@json|.[1:-1]'); WJ=$(jq -nr --arg s "$W" '$s|@json|.[1:-1]')

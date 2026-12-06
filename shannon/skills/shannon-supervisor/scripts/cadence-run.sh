@@ -63,8 +63,7 @@ wt_parent="${wt_parent%/}"
 wt="$wt_parent/shannon-$(basename "$root")-${branch//\//-}-$$"
 git worktree add -q -b "$branch" "$wt" HEAD
 
-cleanup() { cd "$root"; git worktree remove --force "$wt" 2>/dev/null || true; }
-trap cleanup EXIT
+trap 'git -C "$root" worktree remove --force "$wt" 2>/dev/null || true' EXIT
 
 if [ -z "$(git ls-files .claude | head -n 1)" ]; then
   mkdir -p "$wt/.claude"

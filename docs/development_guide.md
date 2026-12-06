@@ -38,7 +38,7 @@ No dev server. Edit Markdown files directly in Claude Code.
 
 ### Test
 
-Run shipped-executable cases locally using the commands in [tests/README.md](../tests/README.md). GitHub Actions also runs the deployment drift cases against a fixture copied from the shipping tree. Validation of templates and prompts happens by deploying them into a real project and exercising the workflow. See **Testing Strategy** below.
+Run the relevant shipped-executable cases before committing. To run the full suite locally, use `bash tests/run-all.sh`. It checks Bash syntax, runs ShellCheck and executes the case scripts described in [tests/README.md](../tests/README.md). Validation of templates and prompts still involves deploying them into a project and exercising the Claude Code workflow.
 
 ### Build
 
@@ -102,14 +102,14 @@ Every convention added to this Guide after bootstrapping (v1.1, 2026-05-15) name
 
 ## Testing Strategy
 
-Shannon's templates and prompts have no unit tests because they have no units; their correctness is the correctness of templates and prompts in the eyes of Claude Code and a real user. Scripts a skill ships (the supervisor's hook and cadence scripts) are the exception, and have their own level below.
+Shannon's templates and prompts are verified by exercising them with Claude Code. Shell executables, including the supervisor scripts and source-checkout tooling, use the shipped-executable test level below.
 
 ### Test Levels
 
 - **Template review** — Read each template after changes to check the shape is coherent and the placeholders are sensible
 - **Deployed exercise** — Deploy the changed templates into a fresh project. Run the full lifecycle on a real work item. Confirm the AI follows the intended flow at each gate
 - **Dogfood pass** — Run new commands and skills against this repository's own `docs/`. If something feels awkward when applied to Shannon itself, it will feel awkward elsewhere
-- **Shipped-executable test** — A script a skill ships is run directly, before commit, against controlled inputs: environment variables, the hook event JSON on stdin, fixture files and a temporary project or output path, so the test neither depends on nor touches live project state. The work's acceptance criteria (or, without a work item, its pull request) enumerate the cases, each with its expected exit code, output or side effect, and the record of the work lists the cases run and their results. Cases that are worth rerunning live as a case script under `tests/` (one per shipped script, run by hand with the script's path; see `tests/README.md`); `tests/` is repository tooling and is never deployed into a project. Worked precedent: TASK-016, TASK-017, TASK-025, and FEAT-009's 2026-11-14 write-guard, Stop, PreCompact and cadence-runner cases
+- **Shipped-executable test** — Run the changed script's cases before committing. Use controlled inputs such as fixture files, hook event JSON and temporary project directories to keep tests independent of live project state. Enumerate expected results in the work item or pull request and record what passed. Cases under [`tests/`](../tests/README.md) run individually and through the shell suite. Worked precedent comes from TASK-033, the supervisor case scripts and the deployment drift fixture introduced in PR #19.
 
 ### What to Test
 
@@ -127,12 +127,12 @@ Before committing template, command, or skill changes:
 - [ ] No stale references to removed concepts (e.g. "phases", "code_style_guide.md")
 - [ ] Cross-references are correct paths
 - [ ] At least a mental dry-run of the affected workflow
-- [ ] If a shipped executable changed, its cases were run and passed (`bash -n` on the script, then its case script under `tests/`, plus any new case the change needs)
+- [ ] If a shipped executable changed, its syntax and cases passed, including any new case the change needs. Use `bash -n` and the case script, or run `bash tests/run-all.sh` to include ShellCheck and the full suite.
 - [ ] Did this work resolve a **framework-general ambiguity surfaced during this work — a convention, workflow gap, or rule clarification that future work items would otherwise re-derive**? If yes, capture it in `scratchpad.md` for promotion or open a follow-up work item against the relevant mandated document. The capture responsibility also appears in `shannon/skills/work-items/SKILL.md` § Feature lifecycle → Implement — agent-managed delivery.
 
 ### Instrumentation
 
-Distinct from testing (including the hand-run shipped-executable level), instrumentation is the work of capturing data needed to evaluate the vision's *Measurable Targets*. Currently:
+Instrumentation captures data needed to evaluate the vision's *Measurable Targets*. It complements local and hosted testing.
 
 - **Documentation upkeep ratio** (<10% of session time on `/document-*` commands) — Requires session-time tracking inside the `project-documentation` skill. Not yet implemented; flagged in vision § Measurable Targets as a future commitment
 - **Planning approval rate** (80%+ at Gate 2 without revision) — Measurable from Feature Activity Log entries; no separate instrumentation needed
@@ -211,9 +211,9 @@ Supervisor reports are Knowledge Note subtypes (per `conceptual_design.md` § Do
 
 ### Pipeline Stages
 
-Run the *Pre-Commit Checklist* on the topic branch, open a pull request and obtain independent review before merging. The **Deployment drift fixture** job runs on pull requests and pushes to `master`. It copies the current framework files into a temporary `.claude/` directory, verifies the clean copy and checks that the script detects deliberately introduced differences. Shannon has no compiled artefacts or automated deployment target.
+Run the *Pre-Commit Checklist* on the topic branch and obtain independent review before merging. The **Shell suite** GitHub Actions matrix checks Bash syntax, runs ShellCheck and exercises the repository cases on Linux and macOS for pull requests and pushes to `master`. It includes the deployment drift cases. The **Deployment drift fixture** workflow can also be dispatched when testing deployment on its own. The matrix follows PR #19's precedent of running the same fixture script locally and in CI.
 
-Each automated job calls a repository script that runs the same way locally and on CI and needs no secrets. A check becomes required on `master` only after it has passed on a real pull request, and counts only once a deliberately planted failure has been seen to make it fail (precedent: PR #15, the maintainer's reviewed pull-request standard, ported in v2.1).
+Each job calls a repository script that runs the same way locally and on CI and needs no secrets. A check becomes required on `master` only after it has passed on a real pull request, and counts only once a deliberately planted failure has been seen to make it fail (precedent: PR #15, the maintainer's reviewed pull-request standard, ported in v2.1).
 
 ### Distribution
 
@@ -226,6 +226,10 @@ Precedent: FEAT-001's Gate 2 distribution decision, 2026-11-14.
 ---
 
 ## Version History
+
+### 2026-12-06 - v2.2
+
+- § Test, § Testing Strategy and § Pipeline Stages describe the shell-suite runner, ShellCheck and the Linux/macOS matrix. The independently runnable drift fixture is available on demand. This factual update retains the approved requirement to run relevant cases before committing and the existing rules for review and required checks.
 
 ### 2026-11-14 - v2.1
 

@@ -6,7 +6,11 @@
 D=$(cd "${1:-shannon/skills/shannon-supervisor/scripts}" && pwd); pass=0; fail=0
 if [ -n "$2" ]; then W=$2; else W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; fi
 ck(){ if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1 got[$3]"; fi; }
-setup(){ mkdir -p "$W/$1/.claude" "$W/$1/docs/my reports"; cd "$W/$1"; echo '{"report_directory":"docs/my reports"}' > .claude/shannon-supervisor.json; R="docs/my reports"; }
+setup(){
+    mkdir -p "$W/$1/.claude" "$W/$1/docs/my reports" && cd "$W/$1" || exit 1
+    echo '{"report_directory":"docs/my reports"}' > .claude/shannon-supervisor.json
+    R="docs/my reports"
+}
 st(){ printf '%s' "${1:-{\}}" | SHANNON_SUPERVISOR_SCOPE=1 bash "$D/stop-flushcheck.sh" | jq -r '.decision // empty' 2>/dev/null; }
 pc(){ printf '{"trigger":"%s"}' "$1" | SHANNON_SUPERVISOR_SCOPE=1 bash "$D/precompact-marker.sh"; }
 
