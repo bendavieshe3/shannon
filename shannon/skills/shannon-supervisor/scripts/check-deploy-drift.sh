@@ -36,7 +36,7 @@ report() {
 
 compare_entry() {
     local source=$1 deployed=$2 relative=$3
-    local source_dir= deployed_dir=
+    local source_dir='' deployed_dir=''
 
     if [[ -n "$source" && ( -L "$source" || ( ! -d "$source" && ! -f "$source" ) ) ]]; then
         error "Unsupported source entry: $relative"
