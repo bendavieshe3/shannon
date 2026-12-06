@@ -14,48 +14,54 @@ Shannon is optional. It suits standalone projects with no upstream requirements 
 
 ### Bootstrap a New Project
 
-You need Git, Bash and `jq` for the bootstrap, and Claude Code for project setup. On this repository's GitHub page, select **Code** and copy the HTTPS clone URL. Replace `PASTE_CLONE_URL_HERE` below and run the commands from the directory where you want to keep the clone and your new project.
+You need Git, Bash and `jq` for the bootstrap, and Claude Code for project setup. On this repository's GitHub page, select **Code** and copy the HTTPS clone URL. Replace `PASTE_CLONE_URL_HERE` and run the block from the directory where you want to keep the clone and your new project. Choose unused names for both directories.
 
 ```bash
 git clone "PASTE_CLONE_URL_HERE" shannon-framework &&
   mkdir my-project &&
-  ./shannon-framework/bin/shannon init my-project
+  ./shannon-framework/bin/shannon init my-project &&
+  (cd shannon-framework/shannon && pwd)
 ```
 
-The bootstrap copies the skills, commands and guides into `.claude/` and registers the shipped supervisor hooks in `.claude/settings.json`. It lists the paths it creates. Use `./shannon-framework/bin/shannon init --dry-run my-project` to preview the same operation without writes. Omit `my-project` when running the command from inside your project.
+The bootstrap copies skills, commands and guides into `.claude/`, registers the supervisor hooks in `.claude/settings.json` and lists the paths it creates. The final line prints the Shannon source directory for setup and updates. Use `./shannon-framework/bin/shannon init --dry-run my-project` to preview the operation without writes. With no target argument, the command uses your current directory.
 
 Running the command again with the same source leaves matching files and settings as they are. If a framework file differs or an existing settings file lacks Shannon's hook registrations, the bootstrap reports the conflict and leaves the project untouched.
 
-### Set Up the Project in Claude Code
+### Set Up the Project and Capture the First Feature
 
-Open Claude Code in `my-project` and run:
+Open Claude Code in `my-project` and run the setup command.
 
 ```text
 /shannon-setup
 ```
 
-If Claude asks for the source directory, give it the absolute path to `shannon-framework/shannon`. Setup records the installed version, creates the six draft project documents and adds project guidance in `CLAUDE.md`. Answer the opening questions about what you want to build, then review the draft Vision before capturing your first Feature.
+Give Claude the source path printed above if prompted. Setup creates six draft project documents under `docs/`, adds project guidance in `CLAUDE.md` and records the installed version. Answer the opening questions about the problem you want to solve, who will use the project and what it should do.
 
-### Update
+When setup finishes, open `docs/vision.md` and check that it describes the project you intend to build. Run `/document-review vision.md` to review and approve it, then capture one small capability with `/feature-create`, for example `/feature-create Export the reading list as CSV`.
 
-Pull a newer Shannon clone, then in your project:
+Use the Feature ID returned by that command in the rest of the workflow. The examples below use `FEAT-001`.
 
+```text
+/feature-elaborate FEAT-001
+/feature-plan FEAT-001
+/feature-implement FEAT-001
+/feature-review FEAT-001
 ```
-/shannon-update /path/to/shannon/shannon
+
+In elaboration, approve the requirements. In planning, approve the approach. After implementation, use the delivery evidence and independent review to decide whether to accept the Feature.
+
+### Check and Update an Installation
+
+From the parent directory used above, compare your deployed files with your current Shannon clone.
+
+```bash
+bash shannon-framework/shannon/skills/shannon-supervisor/scripts/check-deploy-drift.sh \
+  shannon-framework/shannon my-project/.claude
 ```
 
-This shows what changed since your installed version (see `shannon/guides/CHANGELOG.md`), asks before replacing any framework file you customised, backs up what it overwrites, and carries existing work items across the version change.
+The check reports `MISSING`, `EXTRA` and `CHANGED` paths relative to `.claude/`. It compares file names and contents under `commands/`, `guides/` and `skills/`, including the shipped hook scripts and registration snippets. A project command or skill in those directories counts as extra and may be intentional. Generated settings, backups, manifests and the supervisor audit log are outside the comparison. Exit status `0` means the files match, `1` means differences were found, and `2` means the comparison could not complete.
 
-### Start Working
-
-```
-/document-review vision.md           # Review and approve the Vision
-/feature-create [hint]               # Capture a feature
-/feature-elaborate FEAT-001          # Agree on requirements (Gate 1)
-/feature-plan FEAT-001               # Approve approach (Gate 2)
-/feature-implement FEAT-001          # Deliver directly; optional execution aids
-/feature-review FEAT-001             # Evidence, independent review, human acceptance
-```
+To update, pull the source clone and run `/shannon-update <source-path>` from Claude Code in your project, replacing `<source-path>` with the printed path. The command shows what's changed since your installed version, asks before replacing customised framework files and backs up files it overwrites.
 
 ## What Shannon Provides
 
