@@ -54,7 +54,7 @@ if [ -d "$report_dir" ]; then
       suffix="${suffix#-}"                              # "" or "N"
       [ -z "$suffix" ] && suffix=0
       printf '%s %010d %s\n' "$date_part" "$suffix" "$f"
-    done | sort | tail -n1 | awk '{print $3}'
+  done | sort | tail -n1 | cut -d ' ' -f 3-
   )"
 fi
 
@@ -76,10 +76,6 @@ report_date="$(basename "$latest" .md | sed -E 's/^report-([0-9]{4}-[0-9]{2}-[0-
 findings_line="$(grep -m1 '^\*\*Findings:\*\*' "$latest" 2>/dev/null || true)"
 checkers_line="$(grep -m1 '^\*\*Checkers run:\*\*' "$latest" 2>/dev/null || true)"
 bycat_line="$(grep -m1 '^\*\*By category:\*\*' "$latest" 2>/dev/null || true)"
-
-# Principal integer of a "**Label:** N ..." line — the first run of digits after the label,
-# so "9 (+1 uncertain)" reads 9.
-principal() { printf '%s' "$1" | grep -oE '[0-9]+' | head -n1; }
 
 total="$(printf '%s' "$findings_line" | sed -E 's/^\*\*Findings:\*\*[^0-9]*([0-9]+).*/\1/')"
 stuck="$(printf '%s' "$findings_line" | sed -E 's/.*Stuck or stale items:\*\*[^0-9]*([0-9]+).*/\1/')"
@@ -110,12 +106,10 @@ fi
 # NEVER a bare "Drift" search — that also matches the Checkers-run line and finding headings.
 # The separator is a non-ASCII middot; read the integer immediately following "Drift".
 lead=""
-lead_label=""
 if [ -n "$bycat_line" ]; then
   drift="$(printf '%s' "$bycat_line" | sed -E 's/.*Drift[[:space:]]+([0-9]+).*/\1/')"
   if printf '%s' "$drift" | grep -qE '^[0-9]+$'; then
     lead="$drift"
-    lead_label="Drift"
   fi
 fi
 

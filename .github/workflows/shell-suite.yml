@@ -1,0 +1,86 @@
+name: Shell suite
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  shell-suite:
+    name: Shell suite (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux
+            runner: ubuntu-24.04
+          - platform: macOS
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Fetch drift checker while PR 19 is pending
+        if: ${{ hashFiles('shannon/skills/shannon-supervisor/scripts/check-deploy-drift.sh') == '' || hashFiles('tests/supervisor/check-deploy-drift-cases.sh') == '' }}
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 53f3f26b010cdd956d36325d33e713fc81947f06
+          path: .suite-tools/drift
+          persist-credentials: false
+      - name: Fetch bootstrap while PR 21 is pending
+        if: ${{ hashFiles('bin/shannon') == '' || hashFiles('tests/init-cases.sh') == '' }}
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 4fd29355e82f01b931f90497cdcbf222655c75f1
+          path: .suite-tools/bootstrap
+          persist-credentials: false
+      - name: Fetch example while PR 22 is pending
+        if: ${{ hashFiles('examples/pack-list/bin/pack-list') == '' || hashFiles('tests/example-feature-cycle.sh') == '' }}
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 5b686228d04421e4ae9f2e2ef06df0c3635cd9d6
+          path: .suite-tools/example
+          persist-credentials: false
+      - name: Install pinned ShellCheck and ensure jq is available
+        shell: bash
+        run: |
+          version=v0.11.0
+          case "$(uname -s):$(uname -m)" in
+            Linux:x86_64)
+              platform=linux.x86_64
+              checksum=b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6 ;;
+            Darwin:arm64)
+              platform=darwin.aarch64
+              checksum=339b930feb1ea764467013cc1f72d09cd6b869ebf1013296ba9055ab2ffbd26f ;;
+            Darwin:x86_64)
+              platform=darwin.x86_64
+              checksum=c2c15e08df0e8fbc374c335b230a7ee958c313fa5714817a59aa59f1aa594f51 ;;
+            *)
+              printf 'Unsupported runner architecture\n' >&2
+              exit 1 ;;
+          esac
+          archive="shellcheck-$version.$platform.tar.gz"
+          cd "$RUNNER_TEMP" || exit 1
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/koalaman/shellcheck/releases/download/$version/$archive" -o "$archive"
+          printf '%s  %s\n' "$checksum" "$archive" | shasum -a 256 -c
+          tar -xzf "$archive"
+          printf '%s\n' "$RUNNER_TEMP/shellcheck-$version" >> "$GITHUB_PATH"
+          if ! command -v jq >/dev/null; then
+            if [[ "$(uname -s)" == Darwin ]]; then
+              brew install jq
+            else
+              sudo apt-get update
+              sudo apt-get install -y jq
+            fi
+          fi
+      - name: Run the full shell suite
+        shell: bash
+        run: |
+          mkdir -p .suite-tools
+          bash tests/run-all.sh .suite-tools

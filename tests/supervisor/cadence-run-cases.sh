@@ -18,7 +18,8 @@ echo "stray" > docs/stray.md
 echo '{"result":"ok"}'
 EOF
 chmod +x "$W/bin/claude"
-mkdir -p "$W/p"; cd "$W/p"; git init -q; git commit -q --allow-empty -m init
+mkdir -p "$W/p" && cd "$W/p" || exit 1
+git init -q && git commit -q --allow-empty -m init || exit 1
 mkdir -p .claude; echo '{"report_directory":"docs/supervisor","cadence":{"min_interval_hours":20}}' > .claude/shannon-supervisor.json
 echo ".claude/" > .gitignore; git add .gitignore; git commit -q -m ignore
 export PATH="$W/bin:$PATH" SHANNON_WORKTREE_DIR="$W/wt"

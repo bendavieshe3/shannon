@@ -38,7 +38,7 @@ No dev server. Edit Markdown files directly in Claude Code.
 
 ### Test
 
-There is no automated test suite for Shannon itself; shipped-executable tests are run by hand under the shipped-executable Test Level, using the case scripts in `tests/`. Validation of templates and prompts happens by deploying them into a real project and exercising the workflow. See **Testing Strategy** below.
+Run `bash tests/run-all.sh` before changing executable code. It checks Bash syntax, runs ShellCheck and executes the case scripts described in [tests/README.md](../tests/README.md). Validation of templates and prompts still involves deploying them into a project and exercising the Claude Code workflow.
 
 ### Build
 
@@ -167,7 +167,7 @@ A GitHub ruleset on `master` enforces these whoever pushes (precedent: PR #15, t
 - **Conventional, but not strict** — Capitalised imperative subject ("Add X", "Refactor Y", "Fix Z"). Body explains "why" when not obvious
 - **Run or test before committing** — the *Pre-Commit Checklist* in § Testing Strategy, plus any check the change itself names (precedent: PR #15, from the maintainer's standing instruction not to commit untested work)
 - **Say who wrote it** — each commit carries the identity of the agent that wrote it; an agent without a GitHub identity of its own commits with an author name or trailer that says which agent it is. No agent commits or pushes under a reviewer's identity (precedent: PR #15, the maintainer's reviewed pull-request standard, ported in v2.1)
-- **No Git commit hooks** — Shannon has no automated test suite for a Git hook to run (shipped-executable tests are run by hand); this is unrelated to the Claude Code hooks the supervisor ships (precedent: PR #15, the maintainer's reviewed pull-request standard, ported in v2.1)
+- **No Git commit hooks** — run the shell suite before committing. The Claude Code hooks the supervisor ships run during project sessions (precedent: PR #15, the maintainer's reviewed pull-request standard, ported in v2.1)
 
 ### Commit Cadence
 
@@ -211,9 +211,9 @@ Supervisor reports are Knowledge Note subtypes (per `conceptual_design.md` § Do
 
 ### Pipeline Stages
 
-No automated pipeline. Shannon has no compiled artefacts, no automated tests (shipped-executable tests are run by hand before commit), and no deployment target. The pipeline is: edit on a topic branch, run the *Pre-Commit Checklist*, open a pull request, independent review, merge; then deploy into a project and exercise.
+Run the *Pre-Commit Checklist* on the topic branch and obtain independent review before merging. The **Shell suite** GitHub Actions matrix runs the repository suite on Linux and macOS for pull requests and pushes to `master`. Each job checks syntax, runs ShellCheck and exercises the executables with synthetic data in temporary projects.
 
-If automated checks are added later, each job calls a repository script that runs the same way locally and on CI and needs no secrets. A check becomes required on `master` only after it has passed on a real pull request, and counts only once a deliberately planted failure has been seen to make it fail (precedent: PR #15, the maintainer's reviewed pull-request standard, ported in v2.1).
+Each job calls a repository script that runs the same way locally and on CI and needs no secrets. A check becomes required on `master` only after it has passed on a real pull request, and counts only once a deliberately planted failure has been seen to make it fail (precedent: PR #15, the maintainer's reviewed pull-request standard, ported in v2.1).
 
 ### Distribution
 
