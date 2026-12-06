@@ -9,11 +9,13 @@ Each script works in a new temporary directory, so it neither reads nor changes 
 | `supervisor/writeguard-cases.sh` | `scripts/pretool-writeguard.sh` | Inert outside scope; relative and absolute paths into the report directory; nested worktree; the knowledge-index exception; refusal of other project files, paths outside the project, the prefix trick, `..` escapes; NotebookEdit's `notebook_path`; reads pass. Every case runs in a project path containing a space |
 | `supervisor/stop-precompact-cases.sh` | `scripts/stop-flushcheck.sh`, `scripts/precompact-marker.sh` | Per-run directories: block once with fragments and no report; `stop_hook_active`; a same-day rerun ignores the earlier report; PreCompact marks only the open run; runs older than 24 hours ignored; a report directory containing a space |
 | `supervisor/cadence-run-cases.sh` | `scripts/cadence-run.sh` | Uses a fake `claude`, so no model runs. Failed run (branch deleted, attempt recorded); throttled retry; successful run commits only the report and index; state fields; a report without an index is still committed |
+| `supervisor/check-deploy-drift-cases.sh` | `scripts/check-deploy-drift.sh` | Copies the shipping tree into a fixture deployment, then checks drift in commands, guides, skills and hook files. Also covers generated files, case-only changes, paths with spaces, type changes and invalid inputs. The Deployment drift fixture job runs this same script on GitHub |
 
 ```bash
 bash tests/supervisor/writeguard-cases.sh
 bash tests/supervisor/stop-precompact-cases.sh
 bash tests/supervisor/cadence-run-cases.sh
+bash tests/supervisor/check-deploy-drift-cases.sh
 ```
 
 Two supervisor scripts have no case script yet. `posttool-auditlog.sh` and `sessionstart-summary.sh` were tested when they were built, and their cases are recorded in TASK-017 and TASK-025. Before changing either script, add a case script for it here.
