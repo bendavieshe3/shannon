@@ -14,18 +14,32 @@ Shannon is optional. It suits standalone projects with no upstream requirements 
 
 ### Bootstrap a New Project
 
-You need Git, Bash and `jq` for the bootstrap, and Claude Code for project setup. On this repository's GitHub page, select **Code** and copy the HTTPS clone URL. Replace `PASTE_CLONE_URL_HERE` and run the block from the directory where you want to keep the clone and your new project. Choose unused names for both directories.
+You need Git and Claude Code for project setup. The optional bootstrap uses Bash, `jq` and a filesystem that supports hard links. On this repository's GitHub page, select **Code** and copy the HTTPS clone URL. Replace `PASTE_CLONE_URL_HERE` and run the block from the directory where you want to keep the clone and your new project. Choose unused names for both directories.
 
 ```bash
 git clone "PASTE_CLONE_URL_HERE" shannon-framework &&
-  mkdir my-project &&
-  ./shannon-framework/bin/shannon init my-project &&
+  mkdir my-project
+```
+
+To install with the bootstrap, run:
+
+```bash
+./shannon-framework/bin/shannon init my-project &&
   (cd shannon-framework/shannon && pwd)
 ```
 
 The bootstrap copies skills, commands and guides into `.claude/`, registers the supervisor hooks in `.claude/settings.json` and lists the paths it creates. The final line prints the Shannon source directory for setup and updates. Use `./shannon-framework/bin/shannon init --dry-run my-project` to preview the operation without writes. With no target argument, the command uses your current directory.
 
 Running the command again with the same source leaves matching files and settings as they are. If a framework file differs or an existing settings file lacks Shannon's hook registrations, the bootstrap reports the conflict and leaves the project untouched.
+
+To copy the files yourself into the fresh project, use the following command in place of the bootstrap. This route also works on filesystems without hard-link support.
+
+```bash
+mkdir -p my-project/.claude &&
+  cp -R shannon-framework/shannon/commands shannon-framework/shannon/guides \
+    shannon-framework/shannon/skills my-project/.claude/ &&
+  (cd shannon-framework/shannon && pwd)
+```
 
 ### Set Up the Project and Capture the First Feature
 

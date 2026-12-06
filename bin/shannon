@@ -153,7 +153,8 @@ for file in "${files[@]}"; do
     destination="$project/.claude/$file"
     staged=$(mktemp "${destination%/*}/.shannon-init.XXXXXX")
     cp -p -- "$source_dir/$file" "$staged"
-    ln -- "$staged" "$destination"
+    ln -- "$staged" "$destination" ||
+        fail "Could not publish .claude/$file with a hard link. Check filesystem support and destination conflicts, then rerun."
     rm -- "$staged"
     staged=
     printf 'Installed %q\n' ".claude/$file"
@@ -161,7 +162,8 @@ done
 if [[ "$write_settings" == 1 ]]; then
     staged=$(mktemp "$project/.claude/.shannon-init.XXXXXX")
     printf '%s\n' "$settings" > "$staged"
-    ln -- "$staged" "$project/.claude/settings.json"
+    ln -- "$staged" "$project/.claude/settings.json" ||
+        fail 'Could not publish .claude/settings.json with a hard link. Check filesystem support and destination conflicts, then rerun.'
     rm -- "$staged"
     staged=
     printf 'Registered hooks in .claude/settings.json\n'

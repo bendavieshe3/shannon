@@ -119,6 +119,22 @@ reject_symlink() {
 }
 check 'a symlinked deployment leaves its destination untouched' reject_symlink
 
+mkdir "$scratch/link bin" "$scratch/link failure"
+cat > "$scratch/link bin/ln" <<'EOF'
+#!/bin/bash
+exit 1
+EOF
+chmod +x "$scratch/link bin/ln"
+explain_link_failure() {
+    local output rc=0
+    output=$(PATH="$scratch/link bin:$PATH" "$cli" init "$scratch/link failure" 2>&1) || rc=$?
+    [[ "$rc" == 1 && "$output" == *'Could not publish .claude/'*'with a hard link'* &&
+       -z "$(find "$scratch/link failure" -type f -print)" ]] &&
+        "$cli" init "$scratch/link failure" >/dev/null &&
+        bash "$checker" "$source_dir" "$scratch/link failure/.claude"
+}
+check 'hard-link failure reports the blocked path, cleans up and permits retry' explain_link_failure
+
 rm "$deployed/commands/shannon-setup.md"
 recover_missing_file() {
     local output
