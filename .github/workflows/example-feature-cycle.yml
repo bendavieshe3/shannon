@@ -1,0 +1,40 @@
+name: Example Feature cycle
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  example-feature-cycle:
+    name: Pack List example
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Fetch bootstrap while PR 21 is pending
+        if: ${{ hashFiles('bin/shannon') == '' }}
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: e6a11ba1621daa18ca5b50bce4210c4d491b6abc
+          path: .workflow-tools/bootstrap
+          persist-credentials: false
+      - name: Fetch drift checker while PR 19 is pending
+        if: ${{ hashFiles('shannon/skills/shannon-supervisor/scripts/check-deploy-drift.sh') == '' }}
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 1fb7116f277890d33242aa9b4e783f45dec02d67
+          path: .workflow-tools/drift
+          persist-credentials: false
+      - name: Install Shannon and verify the example
+        run: |
+          bootstrap=bin/shannon
+          checker=shannon/skills/shannon-supervisor/scripts/check-deploy-drift.sh
+          if [[ ! -f "$bootstrap" ]]; then bootstrap=".workflow-tools/bootstrap/$bootstrap"; fi
+          if [[ ! -f "$checker" ]]; then checker=".workflow-tools/drift/$checker"; fi
+          bash tests/example-feature-cycle.sh "$bootstrap" "$checker"
