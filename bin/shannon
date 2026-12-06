@@ -1,0 +1,171 @@
+#!/bin/bash
+set -e
+
+usage() {
+    printf 'Usage: shannon init [--dry-run] [--] [project-directory]\n'
+}
+
+fail() {
+    printf 'shannon: %s\n' "$*" >&2
+    exit 1
+}
+
+if [[ "$#" == 0 || "$1" == --help ]]; then
+    usage
+    exit 0
+fi
+if [[ "$1" != init ]]; then
+    usage >&2
+    exit 2
+fi
+shift
+
+dry_run=0
+if [[ "$1" == --dry-run ]]; then
+    dry_run=1
+    shift
+fi
+if [[ "$1" == -- ]]; then
+    shift
+elif [[ "$1" == --help ]]; then
+    usage
+    exit 0
+elif [[ "$1" == -* ]]; then
+    usage >&2
+    exit 2
+fi
+if [[ "$#" -gt 1 ]]; then
+    usage >&2
+    exit 2
+fi
+
+command -v jq >/dev/null || fail 'Install jq to initialise the supervisor hooks.'
+source_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../shannon" && pwd -P) ||
+    fail 'Run bin/shannon from a complete Shannon checkout.'
+project=$(CDPATH='' cd -- "${1:-.}" && pwd -P) || fail 'Choose an existing project directory.'
+
+export LC_ALL=C
+shopt -s dotglob nullglob
+directories=()
+files=()
+write_settings=0
+
+# Check actual spelling so a case-insensitive filesystem cannot hide a conflict.
+check_existing_path() {
+    local destination=$1 entry
+    [[ ! -L "$destination" ]] || fail "Symbolic link at ${destination#"$project"/}"
+    for entry in "${destination%/*}"/*; do
+        if [[ "$entry" == "$destination" ]]; then
+            return
+        fi
+    done
+    fail "Filename case conflict at ${destination#"$project"/}"
+}
+
+plan_directory() {
+    local relative=$1 path="$project/$1"
+    if [[ -e "$path" || -L "$path" ]]; then
+        check_existing_path "$path"
+        [[ -d "$path" ]] || fail "Expected a directory at $relative"
+    else
+        directories+=("$relative")
+    fi
+}
+
+plan_tree() {
+    local relative=$1 entry destination
+    [[ -r "$source_dir/$relative" && -x "$source_dir/$relative" ]] ||
+        fail "Cannot read Shannon source at $relative/"
+    plan_directory ".claude/$relative"
+    for entry in "$source_dir/$relative"/*; do
+        destination="$project/.claude/${entry#"$source_dir"/}"
+        if [[ -L "$entry" ]]; then
+            fail "Symbolic link in Shannon source at ${entry#"$source_dir"/}"
+        elif [[ -d "$entry" ]]; then
+            plan_tree "${entry#"$source_dir"/}"
+        elif [[ ! -f "$entry" ]]; then
+            fail "Unsupported file in Shannon source at ${entry#"$source_dir"/}"
+        elif [[ -e "$destination" || -L "$destination" ]]; then
+            check_existing_path "$destination"
+            if [[ ! -f "$destination" ]] || ! cmp -s -- "$entry" "$destination"; then
+                fail "File conflict at ${destination#"$project"/}. Existing files are preserved."
+            fi
+            if [[ -x "$entry" && ! -x "$destination" ]]; then
+                fail "Missing execute permission at ${destination#"$project"/}"
+            fi
+        else
+            files+=("${entry#"$source_dir"/}")
+        fi
+    done
+}
+
+plan_directory .claude
+for area in commands guides skills; do
+    [[ -d "$source_dir/$area" && ! -L "$source_dir/$area" ]] ||
+        fail "Incomplete Shannon source at $area/"
+    plan_tree "$area"
+done
+
+snippets=("$source_dir"/skills/shannon-supervisor/hooks/*.settings.json)
+[[ "${#snippets[@]}" -gt 0 ]] || fail 'Shannon hook snippets are missing.'
+settings=$(jq -es '
+    reduce .[] as $snippet ({};
+        reduce ($snippet.hooks | to_entries[]) as $event
+            (.; .[$event.key] += $event.value)
+    ) | {hooks: .}
+' "${snippets[@]}") || fail 'Could not read the Shannon hook snippets.'
+
+if [[ -e "$project/.claude/settings.json" || -L "$project/.claude/settings.json" ]]; then
+    check_existing_path "$project/.claude/settings.json"
+    [[ -f "$project/.claude/settings.json" ]] || fail 'Expected a file at .claude/settings.json'
+    jq -es --argjson required "$settings" '
+        length == 1 and (.[0] as $current |
+            all($required.hooks | to_entries[];
+                . as $event | all($event.value[];
+                    . as $group | any($current.hooks[$event.key][]?; . == $group))))
+    ' "$project/.claude/settings.json" >/dev/null ||
+        fail 'Existing .claude/settings.json lacks the shipped hook registrations or contains invalid JSON. The file was preserved.'
+else
+    write_settings=1
+fi
+
+if [[ "${#directories[@]}" == 0 && "${#files[@]}" == 0 && "$write_settings" == 0 ]]; then
+    printf 'Shannon is already initialised.\n'
+    exit 0
+fi
+
+if [[ "$dry_run" == 1 ]]; then
+    for directory in "${directories[@]}"; do printf 'Would create %q/\n' "$directory"; done
+    for file in "${files[@]}"; do printf 'Would install %q\n' ".claude/$file"; done
+    if [[ "$write_settings" == 1 ]]; then printf 'Would register hooks in .claude/settings.json\n'; fi
+    exit 0
+fi
+
+# Publish complete files without replacing a destination created after preflight.
+# A retry can use any directories or files already installed by a partial run.
+staged=
+trap 'if [[ -n "$staged" ]]; then rm -f -- "$staged"; fi' EXIT
+for directory in "${directories[@]}"; do
+    mkdir -- "$project/$directory"
+    printf 'Created %q/\n' "$directory"
+done
+for file in "${files[@]}"; do
+    destination="$project/.claude/$file"
+    staged=$(mktemp "${destination%/*}/.shannon-init.XXXXXX")
+    cp -p -- "$source_dir/$file" "$staged"
+    ln -- "$staged" "$destination" ||
+        fail "Could not publish .claude/$file with a hard link. Check filesystem support and destination conflicts, then rerun."
+    rm -- "$staged"
+    staged=
+    printf 'Installed %q\n' ".claude/$file"
+done
+if [[ "$write_settings" == 1 ]]; then
+    staged=$(mktemp "$project/.claude/.shannon-init.XXXXXX")
+    printf '%s\n' "$settings" > "$staged"
+    ln -- "$staged" "$project/.claude/settings.json" ||
+        fail 'Could not publish .claude/settings.json with a hard link. Check filesystem support and destination conflicts, then rerun.'
+    rm -- "$staged"
+    staged=
+    printf 'Registered hooks in .claude/settings.json\n'
+fi
+printf 'Shannon is ready. Open Claude Code in the project and run /shannon-setup.\n'

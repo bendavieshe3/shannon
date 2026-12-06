@@ -28,6 +28,10 @@ Commands (user-facing, thin)
 
 Each layer has a single, clear responsibility. Commands accept user input and route to the right skill. Skills encode the framework's process logic — how to elaborate, how to plan, how to enforce gates, how to instantiate templates. Implementation delegation is optional and requires the applicable authorisation; independent review remains separate.
 
+### Source checkout bootstrap
+
+The optional `bin/shannon init` launcher lives in the source checkout. It copies the shipping trees into a target's `.claude/` directory and registers the supervisor hooks from their shipped snippets. The launcher itself stays in the source checkout. `/shannon-setup` creates the project documents and records the installed version.
+
 ### Commands
 
 User-invoked entry points. Intentionally thin — they identify what to do and delegate. Located at `./.claude/commands/` in a deployed project, `./shannon/commands/` in this source repository.
@@ -326,6 +330,10 @@ A single supervisor invocation fans out into three checker subagents (per § Sys
 ---
 
 ## Version History
+
+### 2026-12-06 - v2.2
+
+- § Source checkout bootstrap records the launcher, deployed files and handoff to interactive setup. This is factual implementation documentation for the optional tool.
 
 ### 2026-11-13 - v2.1
 
