@@ -12,24 +12,29 @@ Shannon is optional. It suits standalone projects with no upstream requirements 
 
 ## Quick Start
 
-### Install Shannon in Your Project
+### Bootstrap a New Project
+
+You need Git, Bash and `jq` for the bootstrap, and Claude Code for project setup. On this repository's GitHub page, select **Code** and copy the HTTPS clone URL. Replace `PASTE_CLONE_URL_HERE` below and run the commands from the directory where you want to keep the clone and your new project.
 
 ```bash
-mkdir -p /path/to/your-project/.claude
-cp -r shannon/commands /path/to/your-project/.claude/commands
-cp -r shannon/skills   /path/to/your-project/.claude/skills
-cp -r shannon/guides   /path/to/your-project/.claude/guides
+git clone "PASTE_CLONE_URL_HERE" shannon-framework &&
+  mkdir my-project &&
+  ./shannon-framework/bin/shannon init my-project
 ```
 
-### Initialise
+The bootstrap copies the skills, commands and guides into `.claude/` and registers the shipped supervisor hooks in `.claude/settings.json`. It lists the paths it creates. Use `./shannon-framework/bin/shannon init --dry-run my-project` to preview the same operation without writes. Omit `my-project` when running the command from inside your project.
 
-In your project, inside Claude Code:
+Running the command again with the same source leaves matching files and settings as they are. If a framework file differs or an existing settings file lacks Shannon's hook registrations, the bootstrap reports the conflict and leaves the project untouched.
 
-```
+### Set Up the Project in Claude Code
+
+Open Claude Code in `my-project` and run:
+
+```text
 /shannon-setup
 ```
 
-This backs up anything it would overwrite, wires the supervisor's hooks, records the installed version, and creates the six mandated documents, the Feature and knowledge directories (optional execution folders may be added when useful), and a project-level `CLAUDE.md` with AI guidance.
+If Claude asks for the source directory, give it the absolute path to `shannon-framework/shannon`. Setup records the installed version, creates the six draft project documents and adds project guidance in `CLAUDE.md`. Answer the opening questions about what you want to build, then review the draft Vision before capturing your first Feature.
 
 ### Update
 
@@ -44,9 +49,9 @@ This shows what changed since your installed version (see `shannon/guides/CHANGE
 ### Start Working
 
 ```
-/document-review vision.md           # Approve the vision (Gate 1)
+/document-review vision.md           # Review and approve the Vision
 /feature-create [hint]               # Capture a feature
-/feature-elaborate FEAT-001          # Draft requirements (Gate 1)
+/feature-elaborate FEAT-001          # Agree on requirements (Gate 1)
 /feature-plan FEAT-001               # Approve approach (Gate 2)
 /feature-implement FEAT-001          # Deliver directly; optional execution aids
 /feature-review FEAT-001             # Evidence, independent review, human acceptance

@@ -219,7 +219,7 @@ If automated checks are added later, each job calls a repository script that run
 
 Precedent: FEAT-001's Gate 2 distribution decision, 2026-11-14.
 
-- **Primary** — `git clone` from GitHub, then copy the `shannon/` tree into the target project's `.claude/`
+- **Primary** — `git clone` from GitHub, then run [`bin/shannon init`](../README.md#bootstrap-a-new-project) to copy the framework into a fresh project's `.claude/` and register the hooks
 - **Upgrade** — pull a newer clone, then `/shannon-update <clone>/shannon` (FEAT-001)
 - **Optional** — a GitHub template repository, if one is published; no curl script and no npm or pip packages (directing-party decision 2026-11-14: a Markdown-only framework with no build step gains little from packaging, and each channel adds release maintenance)
 
