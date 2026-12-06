@@ -126,6 +126,7 @@ Shannon (the person) proved you can communicate perfectly despite noise if you s
 
 ## Learn More
 
+- **Worked Feature cycle** — [Pack List](examples/pack-list/README.md) follows a runnable Feature from requirements through review and acceptance.
 - **Complete walkthrough** — `shannon/guides/shannon_overview.md`
 - **Command reference** — `shannon/commands/README.md`
 - **Skill definitions** — `shannon/skills/*/SKILL.md`
