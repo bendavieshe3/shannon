@@ -1,0 +1,33 @@
+#!/bin/bash
+
+if [[ "$#" != 1 ]]; then
+    printf 'Usage: pack-list <checklist.tsv>\n' >&2
+    exit 2
+fi
+if [[ ! -f "$1" || ! -r "$1" ]]; then
+    printf 'pack-list: cannot read checklist %s\n' "$1" >&2
+    exit 2
+fi
+
+tab=$'\t'
+line_number=0
+pending=()
+while IFS= read -r line || [[ -n "$line" ]]; do
+    line_number=$((line_number + 1))
+    state=${line%%"$tab"*}
+    item=${line#*"$tab"}
+
+    if [[ "$line" != *"$tab"* || -z "$item" || "$item" == *"$tab"* ||
+          ( "$state" != pending && "$state" != packed ) ]]; then
+        printf 'pack-list: invalid record on line %d\n' "$line_number" >&2
+        exit 2
+    fi
+
+    if [[ "$state" == pending ]]; then
+        pending+=("$item")
+    fi
+done < "$1"
+
+for item in "${pending[@]}"; do
+    printf '%s\n' "$item"
+done
