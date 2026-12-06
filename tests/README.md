@@ -1,12 +1,12 @@
 # tests/
 
-Case scripts for the executables Shannon ships. These implement the *Shipped-executable test* level in `docs/development_guide.md` § Testing Strategy. They are run by hand before committing a change to the script they cover. They are repository tooling: `/shannon-setup` never deploys them into a project.
+Case scripts for the executables Shannon ships. These implement the *Shipped-executable test* level in `docs/development_guide.md` § Testing Strategy. Run the relevant cases before committing a change to the script they cover. The scripts also run as part of the CI matrix and stay in the repository.
 
 Each script works in a new temporary directory, so it neither reads nor changes this checkout's `docs/` or `.claude/`. Each one prints one `PASS` or `FAIL` line per case, then a `passed=N failed=M` total, and exits non-zero if any case failed. Run them from the repository root. You need `bash`, `jq` and `git`.
 
 ## Run the whole suite
 
-Install ShellCheck 0.11.0 alongside the test dependencies, then run `bash tests/run-all.sh`. The runner checks Bash syntax and lints the project's shell scripts, including command files without a `.sh` extension. It then runs the supervisor, bootstrap and example suites available in the checkout. The **Shell suite** GitHub Actions matrix runs it on Linux and macOS. While the bootstrap and example branches are pending, CI passes their pinned checkouts to the runner to cover all suites in one temporary tree.
+Install ShellCheck 0.11.0 alongside the test dependencies, then run `bash tests/run-all.sh`. The runner checks Bash syntax and lints the project's shell scripts, including command files without a `.sh` extension. It then runs the supervisor, deployment drift, bootstrap and example suites available in the checkout. The **Shell suite** GitHub Actions matrix runs it on Linux and macOS. While the bootstrap branch is pending, CI provides its pinned checkout to cover the bootstrap cases.
 
 ## Run individual suites
 

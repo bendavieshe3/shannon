@@ -26,7 +26,7 @@ for directory in bin examples; do
 done
 cd "$scratch"
 
-# While the feature branches are pending, fill gaps from pinned checkouts.
+# While the bootstrap branch is pending, fill gaps from its pinned checkout.
 # Use the source revision under test for every path it already provides.
 copy_missing() {
     local from=$1 path=$2
@@ -39,8 +39,6 @@ copy_missing() {
 if [[ -n "$fallback" ]]; then
     copy_missing bootstrap bin/shannon
     copy_missing bootstrap tests/init-cases.sh
-    copy_missing example examples/pack-list
-    copy_missing example tests/example-feature-cycle.sh
 fi
 
 script_dirs=(shannon tests)

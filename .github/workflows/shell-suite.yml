@@ -29,15 +29,8 @@ jobs:
         if: ${{ hashFiles('bin/shannon') == '' || hashFiles('tests/init-cases.sh') == '' }}
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: 4fd29355e82f01b931f90497cdcbf222655c75f1
+          ref: 0708b98d842aa03d1db7b257a730160f6285d268
           path: .suite-tools/bootstrap
-          persist-credentials: false
-      - name: Fetch example while PR 22 is pending
-        if: ${{ hashFiles('examples/pack-list/bin/pack-list') == '' || hashFiles('tests/example-feature-cycle.sh') == '' }}
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: 5b686228d04421e4ae9f2e2ef06df0c3635cd9d6
-          path: .suite-tools/example
           persist-credentials: false
       - name: Install pinned ShellCheck and ensure jq is available
         shell: bash
