@@ -13,7 +13,7 @@ pc(){ printf '{"trigger":"%s"}' "$1" | SHANNON_SUPERVISOR_SCOPE=1 bash "$D/preco
 setup a
 ck "no in-progress: silent" "" "$(st)"
 ck "out of scope silent" "" "$(echo '{}' | bash "$D/stop-flushcheck.sh")"
-pc auto; ck "precompact with no run is a no-op" "0" "$(find "$R" -name COMPACTED | wc -l)"
+pc auto; ck "precompact with no run is a no-op" "" "$(find "$R" -name COMPACTED -print 2>&1)"
 r1="$R/.in-progress/2026-11-14-090000"; mkdir -p "$r1"; date > "$r1/RUN"; sleep 1
 echo a > "$r1/alignment.md"; echo d > "$r1/drift.md"
 ck "run1 fragments, no report: block" "block" "$(st)"
@@ -32,7 +32,7 @@ setup b
 r3="$R/.in-progress/2026-11-10-100000"; mkdir -p "$r3"; date > "$r3/RUN"; echo x > "$r3/drift.md"
 touch -t 200001010000 "$r3/RUN"
 ck "run older than 24h ignored" "" "$(st)"
-pc auto; ck "precompact ignores stale run" "0" "$(find "$R" -name COMPACTED | wc -l)"
+pc auto; ck "precompact ignores stale run" "" "$(find "$R" -name COMPACTED -print 2>&1)"
 r4="$R/.in-progress/2026-11-14-110000"; mkdir -p "$r4"; date > "$r4/RUN"
 ck "open run, no fragments yet: silent" "" "$(st)"
 echo "passed=$pass failed=$fail"; [ $fail -eq 0 ]
