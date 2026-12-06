@@ -211,7 +211,7 @@ Supervisor reports are Knowledge Note subtypes (per `conceptual_design.md` § Do
 
 ### Pipeline Stages
 
-Run the *Pre-Commit Checklist* on the topic branch and obtain independent review before merging. The **Shell suite** GitHub Actions matrix runs the repository suite on Linux and macOS for pull requests and pushes to `master`. Each job checks syntax, runs ShellCheck and exercises the executables with synthetic data in temporary projects.
+Run the *Pre-Commit Checklist* on the topic branch and obtain independent review before merging. The **Shell suite** GitHub Actions matrix runs the repository suite on Linux and macOS for pull requests and pushes to `master`. Each job checks syntax, runs ShellCheck and exercises the executables with synthetic data in temporary projects. The **Deployment drift fixture** job also reports the clean-copy and deliberate-drift checks independently.
 
 Each job calls a repository script that runs the same way locally and on CI and needs no secrets. A check becomes required on `master` only after it has passed on a real pull request, and counts only once a deliberately planted failure has been seen to make it fail (precedent: PR #15, the maintainer's reviewed pull-request standard, ported in v2.1).
 

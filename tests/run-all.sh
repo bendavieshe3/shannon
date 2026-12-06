@@ -37,8 +37,6 @@ copy_missing() {
 }
 
 if [[ -n "$fallback" ]]; then
-    copy_missing drift shannon/skills/shannon-supervisor/scripts/check-deploy-drift.sh
-    copy_missing drift tests/supervisor/check-deploy-drift-cases.sh
     copy_missing bootstrap bin/shannon
     copy_missing bootstrap tests/init-cases.sh
     copy_missing example examples/pack-list

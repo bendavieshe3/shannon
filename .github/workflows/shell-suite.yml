@@ -25,13 +25,6 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Fetch drift checker while PR 19 is pending
-        if: ${{ hashFiles('shannon/skills/shannon-supervisor/scripts/check-deploy-drift.sh') == '' || hashFiles('tests/supervisor/check-deploy-drift-cases.sh') == '' }}
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: 53f3f26b010cdd956d36325d33e713fc81947f06
-          path: .suite-tools/drift
-          persist-credentials: false
       - name: Fetch bootstrap while PR 21 is pending
         if: ${{ hashFiles('bin/shannon') == '' || hashFiles('tests/init-cases.sh') == '' }}
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
