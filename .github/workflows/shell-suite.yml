@@ -25,13 +25,6 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Fetch bootstrap while PR 21 is pending
-        if: ${{ hashFiles('bin/shannon') == '' || hashFiles('tests/init-cases.sh') == '' }}
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: 0708b98d842aa03d1db7b257a730160f6285d268
-          path: .suite-tools/bootstrap
-          persist-credentials: false
       - name: Install pinned ShellCheck and ensure jq is available
         shell: bash
         run: |
@@ -67,6 +60,4 @@ jobs:
           fi
       - name: Run the full shell suite
         shell: bash
-        run: |
-          mkdir -p .suite-tools
-          bash tests/run-all.sh .suite-tools
+        run: bash tests/run-all.sh

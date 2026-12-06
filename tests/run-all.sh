@@ -3,13 +3,9 @@ set -euo pipefail
 shopt -s nullglob
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-if (( $# > 1 )); then
-    printf 'Usage: bash tests/run-all.sh [directory-with-pinned-tool-checkouts]\n' >&2
+if (( $# > 0 )); then
+    printf 'Usage: bash tests/run-all.sh\n' >&2
     exit 2
-fi
-fallback=${1:-}
-if [[ -n "$fallback" ]]; then
-    fallback=$(cd "$fallback" && pwd)
 fi
 for dependency in git jq shellcheck; do
     command -v "$dependency" >/dev/null ||
@@ -25,21 +21,6 @@ for directory in bin examples; do
     fi
 done
 cd "$scratch"
-
-# While the bootstrap branch is pending, fill gaps from its pinned checkout.
-# Use the source revision under test for every path it already provides.
-copy_missing() {
-    local from=$1 path=$2
-    if [[ ! -e "$path" ]]; then
-        mkdir -p -- "${path%/*}"
-        cp -pR -- "$fallback/$from/$path" "$path"
-    fi
-}
-
-if [[ -n "$fallback" ]]; then
-    copy_missing bootstrap bin/shannon
-    copy_missing bootstrap tests/init-cases.sh
-fi
 
 script_dirs=(shannon tests)
 for directory in bin examples; do

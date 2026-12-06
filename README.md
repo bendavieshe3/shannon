@@ -12,33 +12,44 @@ Shannon is optional. It suits standalone projects with no upstream requirements 
 
 ## Quick Start
 
-### Copy Shannon into a New Project
+### Bootstrap a New Project
 
-Use a terminal with Git and Claude Code available. The optional supervisor hooks also use `bash` and `jq`.
-
-On this repository's GitHub page, select **Code** and copy the HTTPS clone URL. From the directory where you want to keep the two projects, replace `PASTE_CLONE_URL_HERE` and run the block below. Choose unused names for the source clone and the new project.
+You need Git and Claude Code for project setup. The optional bootstrap uses Bash, `jq` and a filesystem that supports hard links. On this repository's GitHub page, select **Code** and copy the HTTPS clone URL. Replace `PASTE_CLONE_URL_HERE` and run the block from the directory where you want to keep the clone and your new project. Choose unused names for both directories.
 
 ```bash
 git clone "PASTE_CLONE_URL_HERE" shannon-framework &&
-  mkdir my-project &&
-  mkdir my-project/.claude &&
-  cp -R shannon-framework/shannon/{commands,skills,guides} my-project/.claude/ &&
-  (cd shannon-framework/shannon && pwd) &&
-  cd my-project &&
-  claude
+  mkdir my-project
 ```
 
-The printed path is the Shannon source directory. Keep it handy for setup and updates.
+To install with the bootstrap, run:
 
-### Initialise and Capture the First Feature
+```bash
+./shannon-framework/bin/shannon init my-project &&
+  (cd shannon-framework/shannon && pwd)
+```
 
-In the Claude Code session for `my-project`, run the setup command.
+The bootstrap copies skills, commands and guides into `.claude/`, registers the supervisor hooks in `.claude/settings.json` and lists the paths it creates. The final line prints the Shannon source directory for setup and updates. Use `./shannon-framework/bin/shannon init --dry-run my-project` to preview the operation without writes. With no target argument, the command uses your current directory.
+
+Running the command again with the same source leaves matching files and settings as they are. If a framework file differs or an existing settings file lacks Shannon's hook registrations, the bootstrap reports the conflict and leaves the project untouched.
+
+To copy the files yourself into the fresh project, use the following command in place of the bootstrap. This route also works on filesystems without hard-link support.
+
+```bash
+mkdir -p my-project/.claude &&
+  cp -R shannon-framework/shannon/commands shannon-framework/shannon/guides \
+    shannon-framework/shannon/skills my-project/.claude/ &&
+  (cd shannon-framework/shannon && pwd)
+```
+
+### Set Up the Project and Capture the First Feature
+
+Open Claude Code in `my-project` and run the setup command.
 
 ```text
 /shannon-setup
 ```
 
-Give Claude the source path printed above if prompted. Setup creates six draft project documents under `docs/`, adds the project guidance in `CLAUDE.md`, registers the supervisor hooks and records the installed version. Answer the opening questions about the problem you want to solve, who will use the project and what it should do.
+Give Claude the source path printed above if prompted. Setup creates six draft project documents under `docs/`, adds project guidance in `CLAUDE.md` and records the installed version. Answer the opening questions about the problem you want to solve, who will use the project and what it should do.
 
 When setup finishes, open `docs/vision.md` and check that it describes the project you intend to build. Run `/document-review vision.md` to review and approve it, then capture one small capability with `/feature-create`, for example `/feature-create Export the reading list as CSV`.
 

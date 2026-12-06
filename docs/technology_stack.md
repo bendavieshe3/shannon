@@ -73,7 +73,9 @@ Shannon itself has no external integrations. Projects built with Shannon will ha
 
 Shannon has no runtime dependencies. The only requirement is Claude Code.
 
-The optional supervisor is the one exception. Its hook and unattended-run scripts (`shannon/skills/shannon-supervisor/scripts/`) are `bash` scripts that call `jq` to read hook events and configuration, and `git` for unattended runs. `/shannon-setup` checks that `bash` and `jq` are present and says so when one is missing, because a hook that cannot run `jq` passes everything through rather than failing loudly. A project that does not wire the supervisor needs neither.
+The optional supervisor's hook and unattended-run scripts (`shannon/skills/shannon-supervisor/scripts/`) use Bash, `jq` for hook events and configuration, and `git` for unattended runs. `/shannon-setup` checks for Bash and `jq` because the hooks pass through when `jq` is unavailable.
+
+The optional source-checkout launcher `bin/shannon init` also uses Bash and `jq`. It registers the shipped supervisor hooks and publishes files with hard links so it can refuse to overwrite a concurrent change. The [manual copy path](../README.md#bootstrap-a-new-project) can prepare the project's framework files without those bootstrap dependencies.
 
 ---
 
@@ -134,6 +136,10 @@ Vision § Core Principles 5 (*Continuous Health Vigilance*) and Vision § Key Fe
 ---
 
 ## Version History
+
+### 2026-12-06 - v2.3
+
+- § Key Dependencies records the requirements of the optional source-checkout launcher. The approved clone, copy and `/shannon-setup` distribution path remains available.
 
 ### 2026-11-14 - v2.2
 
