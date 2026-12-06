@@ -40,9 +40,9 @@ if [[ "$#" -gt 1 ]]; then
 fi
 
 command -v jq >/dev/null || fail 'Install jq to initialise the supervisor hooks.'
-source_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../shannon" && pwd -P) ||
+source_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../shannon" && pwd -P) ||
     fail 'Run bin/shannon from a complete Shannon checkout.'
-project=$(CDPATH= cd -- "${1:-.}" && pwd -P) || fail 'Choose an existing project directory.'
+project=$(CDPATH='' cd -- "${1:-.}" && pwd -P) || fail 'Choose an existing project directory.'
 
 export LC_ALL=C
 shopt -s dotglob nullglob
@@ -87,8 +87,9 @@ plan_tree() {
             fail "Unsupported file in Shannon source at ${entry#"$source_dir"/}"
         elif [[ -e "$destination" || -L "$destination" ]]; then
             check_existing_path "$destination"
-            [[ -f "$destination" ]] && cmp -s -- "$entry" "$destination" ||
+            if [[ ! -f "$destination" ]] || ! cmp -s -- "$entry" "$destination"; then
                 fail "File conflict at ${destination#"$project"/}. Existing files are preserved."
+            fi
             if [[ -x "$entry" && ! -x "$destination" ]]; then
                 fail "Missing execute permission at ${destination#"$project"/}"
             fi
