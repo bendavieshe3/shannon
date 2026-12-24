@@ -24,7 +24,8 @@ git clone "PASTE_CLONE_URL_HERE" shannon-framework &&
 To install with the bootstrap, run:
 
 ```bash
-./shannon-framework/bin/shannon init my-project &&
+mkdir -p my-project &&
+  ./shannon-framework/bin/shannon init my-project &&
   (cd shannon-framework/shannon && pwd)
 ```
 
