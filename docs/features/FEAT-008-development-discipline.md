@@ -10,7 +10,7 @@
   - **Met:** The Guide covers environment setup, build/run, code style, testing, git workflow and distribution. EPIC-008 added editing order, push cadence and learning capture; TASK-029 added the governing-rule citation convention. These are delivered precedents, not claims that the removed prompts still exist. [The routing-channel note](../knowledge/meta-gap-routing-channel.md) records the original implementation and its replacement.
   - **Remaining:** None in source. EPIC-012 (TASK-033..039) and TASK-030 landed in `development_guide.md` v2.1 and the work-items skill on 2026-11-14; human Gate 3 acceptance is outstanding.
 - **Created**: 2026-05-24
-- **Updated**: 2026-11-14
+- **Updated**: 2026-12-27
 
 > **Status** moves through the unified lifecycle: `DRAFT → ELABORATED → PLANNED → IMPLEMENTING ↔ IMPLEMENTED ↔ REVIEW → APPROVED`.
 > **Activity** indicates current development state: `STABLE` (no active implementation) or `ACTIVE` (implementation in progress, with or without an Epic). Activity is descriptive state, orthogonal to Status.
@@ -138,6 +138,7 @@ None open. The six items EPIC-012 carried were delivered in `development_guide.m
 
 ## Activity Log
 
+- **2026-12-27** — Gate 3 review evidence recorded. Explicit acceptance of the delivered capability is pending with the directing party. The Shell suite and Example Feature cycle passed on master at `4855cbc` on 6 December. The 27 December local rerun passed all 71 cases (writeguard 16/16, stop-precompact 13/13, cadence-run 10/10, sessionstart-summary 5/5, check-deploy-drift 8/8, init 10/10, example-feature-cycle 9/9). The independent GitHub reviewer approved the development and testing conventions at `0edecc3` in [the November delivery pull request](https://github.com/bendavieshe3/shannon/pull/17) and the shell-suite CI at `182620c` in [the December CI pull request](https://github.com/bendavieshe3/shannon/pull/23).
 - **2026-11-14** — PLANNED → IMPLEMENTED. EPIC-012's seven Tasks (TASK-033 testing strategy for shipped executables; TASK-034..039 editing order, skill packaging, audit log, plain-prose substrings, placeholder syntax, precedent requirement) and TASK-030 (command entry point for skill-creating plans) landed together with the PR #15 port as `development_guide.md` v2.1, plus case scripts in `tests/`. Vision v3.0 dropped the Task gates; the directing party asked for the remaining work to be finished (2026-11-14). Evidence: every TASK-033 verification substring present and the retired sentence gone; placeholder sweep clean; case scripts 16/13/10 passing. Awaiting independent review on the pull request and the directing party's Gate 3.
 - **2026-11-12** — Clarification of the approved governance revision: approval of its requirements and implementation approach is not acceptance of this Feature's whole delivered capability. Overall Status remains PLANNED; this repair records no Feature Gate 3 acceptance. Independent review and any remaining delivery or live-validation work remain outstanding.
 

@@ -178,16 +178,15 @@ Shannon eats its own dog food: changes to templates should be reflected in `docs
 
 ## Environment Context
 
-This repository is one project inside Ben's wider agent estate (**xDDS** — Cross-Domain Delivery System). Shannon itself is runtime-agnostic Markdown, but the session working on it is not, and the surrounding conventions matter.
+Shannon is a project in the **xDDS** (Cross-Domain Delivery System) agent estate. These estate conventions apply to sessions working on Shannon. The Shannon framework itself is runtime-agnostic Markdown.
 
-- **Ben**: IT professional, ex-software engineer. Values directness; dislikes hand-holding and padding. He is the **directing party** for every gate in this repo.
-- **This project's situation record is SIT-026**, at `~/Documents/Vaults/general-vault/Areas/Situations/SIT-026-Shannon-Development-Framework/README.md` in the Obsidian vault. Since 2026-08-20 the situation and the project are worked **together, from this directory**: the session doing framework work maintains that README. Re-read it fresh from disk when picking work up; do not rely on cached context.
-- **The situation registry** at `~/xdds/shared/situation-registry.md` is the cross-agent index and the source of truth for SIT IDs.
-- **SIT-004 (Second Age Transition) is the estate's strategic source of truth.** If work here reaches an estate-level architectural call — multi-runtime support, skill-library layout, cross-agent conventions — **surface it to SIT-004 rather than deciding locally.** Shannon-internal design decisions remain Shannon's own.
-- **Two different skill systems, easily confused:**
+- The maintainer is the **directing party for every gate in this repo**.
+- **The project's situation record (SIT-026)** and the **cross-agent situation registry** live in the maintainer's local knowledge base. Find their paths in local, uncommitted runtime instructions such as a user-level `CLAUDE.md`. The registry is the source of truth for situation IDs. Read the situation record from disk when picking up work. The session doing framework work in this repository also maintains that record.
+- **The estate architecture situation (SIT-004)** is the estate's strategic source of truth. Surface decisions about multi-runtime support, skill-library layout and cross-agent conventions there. Decide Shannon-internal design questions within Shannon.
+- **Shannon and xDDS have separate skill systems.**
   - **Shannon skills** — `shannon/skills/*/SKILL.md`, deployed into a project's `.claude/`. Plain Markdown, hand-authored, governed by this repo's own lifecycle.
-  - **xDDS skills** — `~/xdds/skills/`, mounted at `~/.claude/skills/`. Governed by the estate's three-layer taxonomy and **always built via `xdds-skill-creator`**. That rule does **not** apply to Shannon skills.
-- **Other agent runtimes.** Codex Desktop derived `.agents/` and `.codex/` from `.claude/` at first launch (2026-07-24). They are another runtime's deployment artefacts, are gitignored, and are **not** Shannon source. `AGENTS.md` is this repository's committed rules file. Multi-runtime support is a stated estate goal but not yet a Shannon commitment — see SIT-004.
+  - **xDDS skills** — the estate's skill library, mounted into the runtime's skills folder. The estate's three-layer taxonomy governs this library. The requirement to build skills with `xdds-skill-creator` applies only to xDDS skills.
+- **Other agent runtimes.** Codex Desktop derived `.agents/` and `.codex/` from `.claude/` at first launch (2026-07-24). Treat these gitignored directories as local runtime deployment artefacts. `AGENTS.md` is this repository's committed rules file. Multi-runtime support is an estate goal tracked in SIT-004 and remains outside Shannon's committed scope.
 
 ## Working Conventions
 
