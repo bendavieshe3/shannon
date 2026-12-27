@@ -10,7 +10,7 @@
   - **Met:** Document-layer V6 alignment — the six mandated documents use directing-party / implementer vocabulary; the *Supervisor Distinct From Implementer* business rule is named; cooperative-access conventions are documented. **Plus (EPIC-005 APPROVED):** the implementation-layer vocabulary sweep of the 3 skill definitions + the CLAUDE.md template, including the self-approval-refusal language in those skills.
   - **Remaining:** None in source; human Gate 3 acceptance is outstanding. The command sweep is done (the Feature-level governance revision rewrote every command; the 2026-11-14 pass changed nine lines across seven command files from "the user" to "the directing party", and no command file now says "the user"), and the multi-agent configuration has been exercised in practice (see Activity Log, 2026-11-14).
 - **Created**: 2026-05-18
-- **Updated**: 2026-11-14
+- **Updated**: 2026-12-27
 
 ---
 
@@ -75,6 +75,7 @@ Promote each candidate to a real Epic via `/epic-create` when ready to schedule 
 
 ## Activity Log
 
+- **2026-12-27** — Gate 3 review evidence recorded. Explicit acceptance of the delivered capability is pending with the directing party. The Shell suite and Example Feature cycle passed on master at `4855cbc` on 6 December. The 27 December local rerun passed all 71 cases (writeguard 16/16, stop-precompact 13/13, cadence-run 10/10, sessionstart-summary 5/5, check-deploy-drift 8/8, init 10/10, example-feature-cycle 9/9).
 - **2026-11-14** — ELABORATED → PLANNED → IMPLEMENTED. Gate 2 (approach: finish the command-file vocabulary pass in source, and exercise the multi-agent configuration on Shannon's own pull requests rather than on a separate project) approved by the directing party's approval of 2026-11-14 ("yes, pending decisions as recommended" on 2026-11-13, then "Just do it. Just do it all"), which covers the finish-to-vision plan offered on the Gate 2 card. Command vocabulary: every command file names the directing party; none asks a human to approve a lower-level gate. Live multi-agent exercise, on Shannon itself: an implementer session built PR #16; two reviewers that neither wrote nor pushed it reviewed each head, a developer agent from another project (findings fixed, approved at db33cc0) and the PR-reviewer routine (FAIL then PASS across four heads); the directing party decides acceptance; the supervisor's `/shannon-report` audits health without gate authority. Separate sessions coordinated on disjoint pull requests (#11, #12, #13, #15, #16) and reconciled overlaps by porting rather than overwriting. Awaiting Gate 3.
 - **2026-11-13** — Plan bookkeeping (no status change): EPIC-013 is superseded. The Feature-level governance revision rewrote all twenty work-item commands, and no command now says "explicit user approval". The command-file half of *Remaining* is therefore met in source, pending that revision's acceptance. A multi-agent configuration exercised in practice is still open.
 - **2026-11-12** — Clarification of the approved governance revision: approval of its requirements and implementation approach is not acceptance of this Feature's whole delivered capability. Overall Status remains ELABORATED; this repair records no Feature Gate 3 acceptance. Independent review and any remaining delivery or live-validation work remain outstanding.

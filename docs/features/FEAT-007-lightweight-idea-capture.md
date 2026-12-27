@@ -11,7 +11,7 @@
   - **Implemented in source 2026-11-13 (finish-to-vision push; not yet accepted):** `conceptual_design.md` v2.1 *Scratchpad* glossary entry, *Scratchpad Item* entity and *Processing the Scratchpad* workflow; `technical_design.md` v2.1 Data Model row and *Scratchpad Verbs*; `/scratchpad-add` and `/scratchpad-process` commands backed by the `work-items` skill § Scratchpad; a shipped `work-items/templates/scratchpad.md` that `/shannon-setup` instantiates; surfacing in `shannon_overview.md`, both READMEs and the project CLAUDE.md template.
   - **Remaining:** None in source; human Gate 3 acceptance is outstanding. Evidence: the first real `/scratchpad-process` pass (2026-11-14: 15 items disposed, 1 kept), and two later passes the same day closing the items EPIC-012, TASK-030 and TASK-032 delivered.
 - **Created**: 2026-05-18
-- **Updated**: 2026-11-14
+- **Updated**: 2026-12-27
 
 ---
 
@@ -91,6 +91,7 @@ The capability exists because not every thought is ready to be a work item. Forc
 
 ## Activity Log
 
+- **2026-12-27** — Gate 3 review evidence recorded. Explicit acceptance of the delivered capability is pending with the directing party. The Shell suite and Example Feature cycle passed on master at `4855cbc` on 6 December. The 27 December local rerun passed all 71 cases (writeguard 16/16, stop-precompact 13/13, cadence-run 10/10, sessionstart-summary 5/5, check-deploy-drift 8/8, init 10/10, example-feature-cycle 9/9).
 - **2026-11-14** — ELABORATED → PLANNED → IMPLEMENTED. Gate 2 approved by the directing party's approval of 2026-11-14 ("yes, pending decisions as recommended" on 2026-11-13, then "Just do it. Just do it all"), which covers the finish-to-vision plan offered on the Gate 2 card. Delivered in Shannon 5.1 (PR #16). Independent review as for PR #16. Awaiting Gate 3.
 - **2026-11-14** — First real processing pass on Shannon's own scratchpad, following `work-items` § Scratchpad → Process: 32 open items read; 15 moved to § Processed (8 acted within approved intent, 1 to knowledge, 6 dropped as superseded by Feature-level governance), 1 kept with a dated note, 16 left as they were (7 wait on EPIC-012's conventions, the rest are not ready). No promotion needed a human decision. Evidence for Gate 3.
 - **2026-11-13** — Implementation in source of the Plan's candidate ("formalise the scratchpad as a documented Shannon capability"), delivered directly under this Feature with no Epic, per Vision v3.0. Commands are limited to `add` and `process`, which addresses the *Premature command surface* risk: capture stays a one-line edit, and processing gets a named rhythm tied to the Drift Checker's scratchpad-pressure finding (the *Junk-drawer drift* mitigation). Approach offered to the directing party for Gate 2 in the finish-to-vision plan. No status change until that decision.

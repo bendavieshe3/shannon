@@ -7,7 +7,7 @@
 - **Type**: Feature
 - **Vision Reference**: § Key Features — "Mandated Project Documentation" and "Commands + Skills + Subagents"
 - **Created**: 2025-11-09
-- **Updated**: 2026-11-14
+- **Updated**: 2026-12-27
 
 ---
 
@@ -151,6 +151,7 @@ Delivered directly under this Feature, without the Epics (Vision v3.0). The Epic
 
 ## Activity Log
 
+- **2026-12-27** — Gate 3 review evidence recorded. Explicit acceptance of the delivered capability is pending with the directing party. The Shell suite and Example Feature cycle passed on master at `4855cbc` on 6 December. The 27 December local rerun passed all 71 cases (writeguard 16/16, stop-precompact 13/13, cadence-run 10/10, sessionstart-summary 5/5, check-deploy-drift 8/8, init 10/10, example-feature-cycle 9/9). The independent GitHub reviewer approved the optional installer at `0708b98` in [the bootstrap pull request](https://github.com/bendavieshe3/shannon/pull/21).
 - **2026-11-14** — ELABORATED → PLANNED → IMPLEMENTED. Gate 2 (approach, including the distribution cut and the trimmed Ideal State bullet, which also takes Gate 1) approved by the directing party's approval of 2026-11-14 ("yes, pending decisions as recommended" on 2026-11-13, then "Just do it. Just do it all"), which covers the finish-to-vision plan offered on the Gate 2 card. Delivered in Shannon 5.1 (PR #16, merged 2026-11-14 as 65e307f): `/shannon-update`, version and manifest files, `guides/CHANGELOG.md`, smart setup with backups, marked `CLAUDE.md` merge, `settings.json` merge, project-type detection, supervisor wiring and verification; the `SKILL.md` rename with a case-insensitive-filesystem step. Independent review: two reviewers that neither wrote nor pushed the PR passed it at db33cc0. Awaiting the directing party's Gate 3.
 - **2026-11-13** — Implementation in source of smart installation, versioning and update, and supervisor wiring, delivered directly under this Feature (see Plan § Approach). The approach and the distribution cut are offered to the directing party for Gate 2, and Gate 1 for the trimmed Ideal State bullet. No status change until then.
 - **2026-05-15** — Re-elaborated as part of refactor: migrated 4 phases into 4 epics (EPIC-001 through EPIC-004), restructured to new feature template, status set to ELABORATED pending re-approval
